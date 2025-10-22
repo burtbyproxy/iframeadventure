@@ -27,7 +27,13 @@ export class GameManager {
   }
 
   getGameFilePath(gameId) {
-    return path.join(this.runsDir, `${gameId}.json`)
+    // Validate gameId to prevent path traversal
+    if (!gameId || typeof gameId !== 'string' || !/^game_\d+_[a-z0-9]+$/.test(gameId)) {
+      throw new Error('Invalid gameId format')
+    }
+    // Use basename to ensure no path traversal and explicitly construct safe path
+    const safeGameId = path.basename(gameId)
+    return path.join(this.runsDir, `${safeGameId}.json`)
   }
 
   async startNewGame() {
